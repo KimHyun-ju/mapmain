@@ -2,7 +2,7 @@ import re
 import requests
 import csv
 import json
-
+from curl_cffi import requests as curl_requests
 
 class AboardLotto:
     def __init__(self):
@@ -30,16 +30,16 @@ class AboardLotto:
         try:
             csv_name_url_6 = "https://www.mizuhobank.co.jp/takarakuji/apl/txt/loto6/name.txt"
             csv_name_url_7 = "https://www.mizuhobank.co.jp/takarakuji/apl/txt/loto7/name.txt"
-            response_6 = requests.get(csv_name_url_6).content.decode('utf-8')
-            response_7 = requests.get(csv_name_url_7).content.decode('utf-8')
+            response_6 = curl_requests.get(csv_name_url_6, impersonate="chrome", timeout=10).text
+            response_7 = curl_requests.get(csv_name_url_7, impersonate="chrome", timeout=10).text
             match_6 = re.search(r"NAME\s+(\S+)", response_6)
             match_7 = re.search(r"NAME\s+(\S+)", response_7)
             latest_csv_name_6 = match_6.group(1)
             latest_csv_name_7 = match_7.group(1)
-            csv_url_6 = f"https://www.mizuhobank.co.jp/retail/takarakuji/loto/loto6/csv/{latest_csv_name_6}"
+            csv_url_6 = f"https://www.mizuhobank.co.jp/retail/takarakuji/loto/loto6/csv/{latest_csv_name_6}" #A1022159.CSV
             csv_url_7 = f"https://www.mizuhobank.co.jp/retail/takarakuji/loto/loto7/csv/{latest_csv_name_7}"
-            csv_response_6 = requests.get(csv_url_6).content.decode('shift-jis')
-            csv_response_7 = requests.get(csv_url_7).content.decode('shift-jis')
+            csv_response_6 = curl_requests.get(csv_url_6, impersonate="chrome", timeout=10).content.decode('cp932')
+            csv_response_7 = curl_requests.get(csv_url_7, impersonate="chrome", timeout=10).content.decode('cp932')
             csv_reader_6 = list(csv.reader(csv_response_6.splitlines()))
             csv_reader_7 = list(csv.reader(csv_response_7.splitlines()))
             date_6 = re.findall(r'\d+', csv_reader_6[1][2])[1:]
